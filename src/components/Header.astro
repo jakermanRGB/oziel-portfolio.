@@ -1,0 +1,182 @@
+---
+import { site, nav } from '../data/site';
+
+const path = Astro.url.pathname;
+const isActive = (href: string) => path === href || (href !== '/' && path.startsWith(href));
+---
+
+<header class="header" transition:persist="header">
+  <div class="header__bar container">
+    <a href="/" class="header__name label" aria-label={`${site.name} — home`}>{site.name}</a>
+    <p class="header__meta label muted">{site.location} ▪ {site.reach}</p>
+    <nav class="header__nav" aria-label="Main">
+      <ul>
+        {
+          nav.map((item) => (
+            <li>
+              <a href={item.href} class="label link" aria-current={isActive(item.href) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <button class="header__toggle label" type="button" aria-expanded="false" aria-controls="menu" data-menu-toggle>
+      <span class="header__toggle-open">Menu</span>
+      <span class="header__toggle-close">Close</span>
+    </button>
+  </div>
+
+  <div class="menu" id="menu" data-menu hidden>
+    <nav class="menu__nav container" aria-label="Mobile">
+      <ul>
+        <li><a href="/" class="menu__link display">Home</a></li>
+        {
+          nav.map((item) => (
+            <li>
+              <a href={item.href} class="menu__link display">
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="menu__foot">
+        <a href={`mailto:${site.email}`} class="label">{site.email}</a>
+        <div class="menu__socials">
+          {
+            site.socials.map((s) => (
+              <a href={s.href} class="label muted" target="_blank" rel="noopener">
+                {s.label}
+              </a>
+            ))
+          }
+        </div>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .header {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+    pointer-events: none;
+  }
+  .header__bar {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    height: var(--header-h);
+    mix-blend-mode: difference;
+    color: #fff;
+    pointer-events: auto;
+  }
+  .header__name {
+    font-size: 0.8125rem;
+    letter-spacing: 0.14em;
+  }
+  .header__meta {
+    display: none;
+    color: rgb(255 255 255 / 0.55);
+  }
+  .header__nav {
+    display: none;
+  }
+  .header__nav ul {
+    display: flex;
+    gap: clamp(16px, 2.4vw, 36px);
+  }
+  .header__nav a[aria-current='page'] {
+    color: #fff;
+  }
+
+  .header__toggle {
+    padding: 8px 0;
+  }
+  .header__toggle-close {
+    display: none;
+  }
+  :global(html.menu-open) .header__toggle-open {
+    display: none;
+  }
+  :global(html.menu-open) .header__toggle-close {
+    display: inline;
+  }
+
+  @media (min-width: 900px) {
+    .header__meta {
+      display: block;
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+    .header__nav {
+      display: block;
+    }
+    .header__toggle {
+      display: none;
+    }
+  }
+
+  /* Menú móvil a pantalla completa */
+  .menu {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    background: var(--bg);
+    pointer-events: auto;
+    display: flex;
+    clip-path: inset(0 0 100% 0);
+    transition: clip-path 0.8s var(--ease-in-out);
+  }
+  .menu[hidden] {
+    display: none;
+  }
+  :global(html.menu-open) .menu {
+    clip-path: inset(0 0 0 0);
+  }
+  .menu__nav {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-top: calc(var(--header-h) + 6vh);
+    padding-bottom: 32px;
+    width: 100%;
+  }
+  .menu__link {
+    display: block;
+    font-size: clamp(3rem, 14vw, 6rem);
+    line-height: 1;
+    padding-block: 0.06em;
+    opacity: 0;
+    transform: translateY(40%);
+    transition:
+      opacity 0.7s var(--ease),
+      transform 0.9s var(--ease);
+  }
+  :global(html.menu-open) .menu__link {
+    opacity: 1;
+    transform: none;
+  }
+  .menu li:nth-child(2) .menu__link { transition-delay: 0.05s; }
+  .menu li:nth-child(3) .menu__link { transition-delay: 0.1s; }
+  .menu li:nth-child(4) .menu__link { transition-delay: 0.15s; }
+  .menu li:nth-child(5) .menu__link { transition-delay: 0.2s; }
+  .menu li:nth-child(6) .menu__link { transition-delay: 0.25s; }
+  .menu__foot {
+    display: grid;
+    gap: 16px;
+    border-top: 1px solid var(--line);
+    padding-top: 20px;
+  }
+  .menu__socials {
+    display: flex;
+    gap: 20px;
+  }
+</style>

@@ -1,0 +1,47 @@
+---
+// Botones de filtro. `target` es el selector CSS del contenedor con elementos [data-tags].
+interface Props {
+  target: string;
+  options: { value: string; label: string }[];
+  label?: string;
+}
+const { target, options, label = 'Filter' } = Astro.props;
+---
+
+<div class="filters" data-filters={target} role="group" aria-label={label}>
+  <button type="button" class="filters__btn label" data-filter="all" aria-pressed="true">All</button>
+  {
+    options.map((o) => (
+      <button type="button" class="filters__btn label" data-filter={o.value} aria-pressed="false">
+        {o.label}
+      </button>
+    ))
+  }
+</div>
+
+<style>
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .filters__btn {
+    padding: 9px 14px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--text-muted);
+    transition:
+      color 0.3s,
+      border-color 0.3s,
+      background 0.3s;
+  }
+  .filters__btn:hover {
+    color: var(--text);
+    border-color: var(--line-strong);
+  }
+  .filters__btn[aria-pressed='true'] {
+    background: var(--text);
+    border-color: var(--text);
+    color: var(--bg);
+  }
+</style>

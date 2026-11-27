@@ -1,0 +1,76 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import VideoLoop from './VideoLoop.astro';
+
+interface Props {
+  item: CollectionEntry<'motion'>;
+}
+const { item } = Astro.props;
+const { data } = item;
+const kindLabel: Record<string, string> = { reel: 'Reel', commercial: 'Commercial', fpv: 'FPV', drone: 'Drone', 'short-form': 'Short-form' };
+const playable = Boolean(data.video.full);
+const Tag = playable ? 'button' : data.project ? 'a' : 'div';
+const attrs = playable
+  ? { type: 'button' as const, 'data-play': data.video.full, 'data-play-title': data.title, 'data-cursor': 'Play' }
+  : data.project
+    ? { href: `/work/${data.project}/`, 'data-cursor': 'View' }
+    : {};
+---
+
+<article class:list={['mcard', { 'mcard--vertical': data.vertical }]} data-tags={data.kind} data-reveal>
+  <Tag class="mcard__hit" data-hover-scope {...attrs}>
+    <div class="mcard__media">
+      <VideoLoop src={data.video.loop} poster={data.poster} hover sizes={data.vertical ? '(min-width: 900px) 25vw, 60vw' : '(min-width: 900px) 50vw, 100vw'} />
+      {playable && <span class="mcard__play label">▶ {data.duration}</span>}
+    </div>
+    <div class="mcard__meta">
+      <h3 class="mcard__title display">{data.title}</h3>
+      <p class="label muted">
+        {[data.client, kindLabel[data.kind], data.year].filter(Boolean).join(' ▪ ')}
+      </p>
+    </div>
+  </Tag>
+</article>
+
+<style>
+  .mcard__hit {
+    display: block;
+    width: 100%;
+    text-align: left;
+  }
+  .mcard__media {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: var(--surface);
+  }
+  .mcard--vertical .mcard__media {
+    aspect-ratio: 9 / 16;
+  }
+  .mcard__media > :global(.loop) {
+    position: absolute;
+    inset: 0;
+    transition: transform 1.2s var(--ease);
+  }
+  .mcard__hit:hover .mcard__media > :global(.loop) {
+    transform: scale(1.03);
+  }
+  .mcard__play {
+    position: absolute;
+    left: 14px;
+    bottom: 14px;
+    padding: 8px 12px;
+    border: 1px solid rgb(255 255 255 / 0.45);
+    border-radius: 999px;
+    background: rgb(0 0 0 / 0.25);
+    backdrop-filter: blur(6px);
+  }
+  .mcard__meta {
+    display: grid;
+    gap: 4px;
+    margin-top: 14px;
+  }
+  .mcard__title {
+    font-size: var(--fs-lead);
+  }
+</style>

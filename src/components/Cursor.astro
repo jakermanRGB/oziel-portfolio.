@@ -1,0 +1,58 @@
+---
+// Cursor personalizado: un punto que se convierte en etiqueta ("View", "Play", "Scroll")
+// sobre elementos con data-cursor="...". Solo en dispositivos con mouse.
+---
+
+<div class="cursor" aria-hidden="true" transition:persist="cursor" data-cursor-el>
+  <span class="cursor__label" data-cursor-label></span>
+</div>
+
+<style>
+  .cursor {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 100;
+    pointer-events: none;
+    display: none;
+    width: 10px;
+    height: 10px;
+    margin: -5px 0 0 -5px;
+    border-radius: 999px;
+    background: #fff;
+    mix-blend-mode: difference;
+    transition:
+      width 0.45s var(--ease),
+      height 0.45s var(--ease),
+      margin 0.45s var(--ease),
+      opacity 0.3s;
+    will-change: transform;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :global(html.has-cursor) .cursor {
+      display: grid;
+      place-items: center;
+    }
+  }
+  .cursor__label {
+    font-size: 0.625rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #000;
+    opacity: 0;
+    transition: opacity 0.25s;
+    white-space: nowrap;
+  }
+  :global(.cursor.is-active) {
+    width: 84px;
+    height: 84px;
+    margin: -42px 0 0 -42px;
+  }
+  :global(.cursor.is-active) .cursor__label {
+    opacity: 1;
+  }
+  :global(.cursor.is-hidden) {
+    opacity: 0;
+  }
+</style>

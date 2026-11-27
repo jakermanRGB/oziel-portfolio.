@@ -1,0 +1,398 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Img from '../components/Img.astro';
+import Label from '../components/Label.astro';
+import VideoLoop from '../components/VideoLoop.astro';
+import ProjectIndex from '../components/ProjectIndex.astro';
+import Marquee from '../components/Marquee.astro';
+import { site, reel } from '../data/site';
+import { clients } from '../data/clients';
+import { disciplines, type Discipline } from '../data/disciplines';
+import heroImage from '../assets/home/hero.jpg';
+import reelPoster from '../assets/home/reel-poster.jpg';
+
+const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort((a, b) => a.data.order - b.data.order);
+const featured = projects.filter((p) => p.data.featured).slice(0, 6);
+const series = (await getCollection('photography', ({ data }) => !data.draft)).sort((a, b) => a.data.order - b.data.order);
+
+const homeDisciplines: Discipline[] = ['photography', 'cinematography', 'fpv', 'drone', 'commercial', 'short-form', 'color-grading', 'wildlife'];
+const firstYear = site.since;
+const thisYear = new Date().getFullYear();
+---
+
+<BaseLayout>
+  <!-- HERO ------------------------------------------------------------------>
+  <section class="hero" data-hero data-cursor="Scroll">
+    <div class="hero__media" data-hero-media>
+      <VideoLoop src={reel.loop} poster={heroImage} alt="" priority />
+    </div>
+    <div class="hero__shade" aria-hidden="true"></div>
+
+    <div class="hero__content container">
+      <p class="label hero__kicker" data-hero-meta>[ Film ▪ Photo ▪ FPV ▪ Drone ]</p>
+      <h1 class="hero__name mega" data-hero-name data-split="chars" data-split-now>{site.name}</h1>
+      <div class="hero__foot" data-hero-meta>
+        <p class="label">{site.role}</p>
+        <p class="label muted hero__loc">{site.location} ▪ {site.reach}</p>
+        <p class="label muted hero__scroll">Scroll</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTRO ----------------------------------------------------------------->
+  <section class="intro section container">
+    <div class="grid">
+      <div class="intro__label"><Label>Intro</Label></div>
+      <div class="intro__body">
+        <p class="statement display" data-statement>{site.intro}</p>
+        <a href="/about/" class="label link intro__more" data-reveal>About me →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FPV DEMO REEL --------------------------------------------------------->
+  <section class="reel container" aria-labelledby="reel-title">
+    <div class="reel__head">
+      <Label>{reel.title} ▪ {reel.year}</Label>
+      <h2 class="h2" id="reel-title" data-split>Through the <span class="italic">line</span> of flight</h2>
+    </div>
+    <button
+      class="reel__frame"
+      type="button"
+      data-play={reel.full || undefined}
+      data-play-title={reel.title}
+      data-cursor={reel.full ? 'Play' : undefined}
+      aria-label={reel.full ? `Play ${reel.title}` : `${reel.title} — coming soon`}
+      disabled={!reel.full}
+    >
+      <div class="reel__media" data-parallax="6">
+        <VideoLoop src={reel.loop} poster={reelPoster} sizes="100vw" />
+      </div>
+      <span class="reel__cta">
+        <span class="reel__play" aria-hidden="true">▶</span>
+        <span class="label">{reel.full ? 'Play reel' : 'Reel — coming soon'}</span>
+        <span class="label muted">{reel.duration}</span>
+      </span>
+    </button>
+  </section>
+
+  <!-- SELECTED WORK --------------------------------------------------------->
+  <section class="work section container" aria-labelledby="work-title">
+    <div class="section-head">
+      <Label>Selected Work ▪ {firstYear} – {thisYear}</Label>
+      <h2 class="h2 visually-hidden" id="work-title">Selected Work</h2>
+      <a href="/work/" class="label link">View all projects →</a>
+    </div>
+    <ProjectIndex projects={featured} />
+  </section>
+
+  <!-- CLIENTS --------------------------------------------------------------->
+  <section class="clients" aria-labelledby="clients-title">
+    <div class="container section-head">
+      <Label>Clients &amp; collaborators</Label>
+      <h2 class="visually-hidden" id="clients-title">Clients</h2>
+    </div>
+    <Marquee items={clients.map((c) => c.name)} />
+  </section>
+
+  <!-- DISCIPLINES ----------------------------------------------------------->
+  <section class="disc section container" aria-labelledby="disc-title">
+    <div class="grid">
+      <div class="disc__head">
+        <Label>What I do</Label>
+        <h2 class="h2" id="disc-title" data-split>Stills <span class="italic">and</span> motion</h2>
+      </div>
+      <ol class="disc__list">
+        {
+          homeDisciplines.map((key, i) => (
+            <li class="disc__item" data-reveal data-reveal-delay={(i % 2) * 0.08}>
+              <span class="label muted">{String(i + 1).padStart(2, '0')}</span>
+              <h3 class="h3">{disciplines[key].label}</h3>
+              <p class="muted">{disciplines[key].blurb}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- PHOTOGRAPHY TEASER ---------------------------------------------------->
+  <section class="photo section" aria-labelledby="photo-title">
+    <div class="container section-head">
+      <Label>Photography</Label>
+      <a href="/photography/" class="label link">All series →</a>
+    </div>
+    <h2 class="visually-hidden" id="photo-title">Photography</h2>
+    <ul class="photo__row container">
+      {
+        series.map((s, i) => (
+          <li class:list={['photo__card', { 'photo__card--tall': i % 2 === 1 }]} data-reveal data-reveal-delay={i * 0.08}>
+            <a href={`/photography/${s.id}/`} data-cursor="View">
+              <div class="photo__media media" data-parallax="6">
+                <Img src={s.data.cover} alt={s.data.title} sizes="(min-width: 900px) 30vw, 80vw" />
+              </div>
+              <p class="photo__meta">
+                <span class="display photo__title">{s.data.title}</span>
+                <span class="label muted">
+                  {s.data.genre} ▪ {s.data.year}
+                </span>
+              </p>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</BaseLayout>
+
+<style>
+  /* HERO */
+  .hero {
+    position: relative;
+    height: 100svh;
+    min-height: 560px;
+    overflow: clip;
+    background: #000;
+  }
+  .hero__media {
+    position: absolute;
+    inset: 0;
+    will-change: transform;
+  }
+  .hero__shade {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(to bottom, rgb(0 0 0 / 0.45), transparent 30%),
+      linear-gradient(to top, rgb(0 0 0 / 0.55), transparent 45%);
+  }
+  .hero__content {
+    position: relative;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding-bottom: clamp(20px, 3vw, 36px);
+  }
+  .hero__kicker {
+    margin-bottom: auto;
+    padding-top: calc(var(--header-h) + 8vh);
+    color: rgb(255 255 255 / 0.7);
+  }
+  .hero__name {
+    font-size: clamp(6rem, 28vw, 30rem);
+    mix-blend-mode: difference;
+    color: #fff;
+    margin-left: -0.04em;
+    margin-bottom: clamp(12px, 2vw, 28px);
+    will-change: transform;
+  }
+  .hero__foot {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px 24px;
+    border-top: 1px solid rgb(255 255 255 / 0.2);
+    padding-top: 14px;
+  }
+  .hero__loc {
+    grid-column: 1;
+  }
+  .hero__scroll {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+    align-self: end;
+  }
+  @media (min-width: 900px) {
+    .hero__foot {
+      grid-template-columns: 1fr 1fr auto;
+    }
+    .hero__loc {
+      grid-column: 2;
+    }
+    .hero__scroll {
+      grid-row: 1;
+      grid-column: 3;
+    }
+  }
+
+  /* INTRO */
+  .intro__label {
+    grid-column: 1 / -1;
+    margin-bottom: 24px;
+  }
+  .intro__body {
+    grid-column: 1 / -1;
+  }
+  .statement {
+    font-size: var(--fs-statement);
+    line-height: 1.08;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  .intro__more {
+    margin-top: 40px;
+  }
+  @media (min-width: 900px) {
+    .intro__label {
+      grid-column: 1 / span 3;
+    }
+    .intro__body {
+      grid-column: 4 / span 9;
+    }
+  }
+
+  /* REEL */
+  .reel__head {
+    display: grid;
+    gap: 16px;
+    margin-bottom: clamp(24px, 4vw, 56px);
+  }
+  .reel__frame {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: var(--surface);
+    text-align: left;
+  }
+  .reel__frame:disabled {
+    cursor: default;
+  }
+  .reel__media {
+    position: absolute;
+    inset: 0;
+  }
+  .reel__media > :global(*) {
+    position: absolute;
+    inset: 0;
+  }
+  .reel__cta {
+    position: absolute;
+    left: clamp(14px, 2.4vw, 32px);
+    bottom: clamp(14px, 2.4vw, 32px);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .reel__play {
+    display: grid;
+    place-items: center;
+    width: clamp(40px, 5vw, 64px);
+    aspect-ratio: 1;
+    border: 1px solid rgb(255 255 255 / 0.5);
+    border-radius: 50%;
+    font-size: 0.75rem;
+    padding-left: 3px;
+    transition:
+      background 0.4s var(--ease),
+      color 0.4s var(--ease);
+  }
+  .reel__frame:not(:disabled):hover .reel__play {
+    background: var(--text);
+    color: var(--bg);
+  }
+
+  /* Encabezados de sección */
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 24px;
+    margin-bottom: clamp(24px, 4vw, 48px);
+  }
+  .section-head > a {
+    white-space: nowrap;
+  }
+
+  /* CLIENTS */
+  .clients .section-head {
+    margin-bottom: 20px;
+  }
+
+  /* DISCIPLINES */
+  .disc__head {
+    grid-column: 1 / -1;
+    display: grid;
+    gap: 20px;
+    align-content: start;
+    margin-bottom: 40px;
+  }
+  .disc__list {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr;
+    border-top: 1px solid var(--line);
+  }
+  .disc__item {
+    display: grid;
+    grid-template-columns: 3rem 1fr;
+    gap: 6px 16px;
+    padding-block: 22px;
+    border-bottom: 1px solid var(--line);
+  }
+  .disc__item p {
+    grid-column: 2;
+    font-size: var(--fs-small);
+  }
+  @media (min-width: 900px) {
+    .disc__head {
+      grid-column: 1 / span 4;
+      position: sticky;
+      top: calc(var(--header-h) + 24px);
+      align-self: start;
+    }
+    .disc__list {
+      grid-column: 6 / span 7;
+      grid-template-columns: 1fr 1fr;
+      column-gap: var(--gap);
+    }
+  }
+
+  /* PHOTOGRAPHY TEASER */
+  .photo__row {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 78%;
+    gap: var(--gap);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    align-items: start;
+  }
+  .photo__row::-webkit-scrollbar {
+    display: none;
+  }
+  .photo__card {
+    scroll-snap-align: start;
+  }
+  .photo__media {
+    aspect-ratio: 4 / 5;
+  }
+  .photo__media > :global(*) {
+    position: absolute;
+    inset: 0;
+  }
+  .photo__meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    margin-top: 14px;
+  }
+  .photo__title {
+    font-size: var(--fs-lead);
+  }
+  @media (min-width: 900px) {
+    .photo__row {
+      grid-auto-flow: row;
+      grid-template-columns: repeat(4, 1fr);
+      overflow: visible;
+    }
+    .photo__card--tall {
+      margin-top: 12vw;
+    }
+  }
+</style>

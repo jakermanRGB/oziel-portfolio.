@@ -1,0 +1,27 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import ProjectIndex from '../../components/ProjectIndex.astro';
+import Filters from '../../components/Filters.astro';
+import { disciplines, type Discipline } from '../../data/disciplines';
+
+const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort((a, b) => a.data.order - b.data.order);
+const used = [...new Set(projects.flatMap((p) => p.data.disciplines))] as Discipline[];
+const options = used.map((d) => ({ value: d, label: disciplines[d].label }));
+---
+
+<BaseLayout title="Selected Work" description="Selected commercial, hospitality, outdoor and FPV projects.">
+  <PageHead label={`Selected Work ▪ ${projects.length} projects`} title="Selected" italic="work">
+    <Filters target="#work-index" options={options} label="Filter by discipline" />
+  </PageHead>
+  <section class="container work">
+    <ProjectIndex projects={projects} id="work-index" />
+  </section>
+</BaseLayout>
+
+<style>
+  .work {
+    padding-bottom: var(--section);
+  }
+</style>

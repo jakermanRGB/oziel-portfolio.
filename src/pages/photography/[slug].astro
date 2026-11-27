@@ -1,0 +1,133 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import { getImage } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Img from '../../components/Img.astro';
+import Label from '../../components/Label.astro';
+
+export async function getStaticPaths() {
+  const series = (await getCollection('photography', ({ data }) => !data.draft)).sort((a, b) => a.data.order - b.data.order);
+  return series.map((entry, i) => ({ params: { slug: entry.id }, props: { entry, next: series[(i + 1) % series.length] } }));
+}
+interface Props {
+  entry: CollectionEntry<'photography'>;
+  next: CollectionEntry<'photography'>;
+}
+const { entry, next } = Astro.props;
+const { data } = entry;
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+// Versión grande para el lightbox (WebP 2400px)
+const photos = await Promise.all(
+  data.photos.map(async (p) => {
+    const full = await getImage({ src: p.src, width: Math.min(2400, p.src.width), format: 'webp', quality: 82 });
+    return { ...p, full: full.src, landscape: p.src.width >= p.src.height };
+  }),
+);
+---
+
+<BaseLayout title={`${data.title} — Photography`} description={data.summary ?? `${data.title}, ${cap(data.genre)} photography.`} image={data.cover}>
+  <header class="shead container">
+    <Label>{cap(data.genre)} ▪ {data.year}</Label>
+    <h1 class="h1" data-split data-split-now>{data.title}</h1>
+    <div class="shead__meta">
+      {data.location && <p class="label muted">{data.location}</p>}
+      {data.summary && <p class="lead muted" data-reveal>{data.summary}</p>}
+    </div>
+  </header>
+
+  <section class="photos container" data-gallery>
+    {
+      photos.map((p, i) => (
+        <figure class:list={['photo', p.landscape ? 'photo--land' : 'photo--port']} data-reveal data-reveal-delay={(i % 2) * 0.08}>
+          <button
+            type="button"
+            class="photo__btn"
+            data-lightbox
+            data-full={p.full}
+            data-alt={p.alt}
+            data-caption={p.caption ?? ''}
+            data-cursor="View"
+            aria-label={`Open photo ${i + 1}`}
+          >
+            <Img src={p.src} alt={p.alt} sizes={p.landscape ? '100vw' : '(min-width: 900px) 50vw, 100vw'} />
+          </button>
+          {p.caption && <figcaption class="label muted">{p.caption}</figcaption>}
+        </figure>
+      ))
+    }
+  </section>
+
+  <nav class="snext container" aria-label="Next series">
+    <a href={`/photography/${next.id}/`} class="snext__link" data-cursor="Next">
+      <Label>Next series</Label>
+      <span class="h2">{next.data.title}</span>
+    </a>
+    <a href="/photography/" class="label link">All series</a>
+  </nav>
+</BaseLayout>
+
+<style>
+  .shead {
+    display: grid;
+    gap: 24px;
+    padding-top: calc(var(--header-h) + clamp(48px, 12vw, 160px));
+    padding-bottom: clamp(40px, 6vw, 80px);
+  }
+  .shead__meta {
+    display: grid;
+    gap: 16px;
+    max-width: 40ch;
+  }
+  .photos {
+    display: grid;
+    gap: var(--gap);
+    align-items: start;
+  }
+  .photo__btn {
+    display: block;
+    width: 100%;
+    background: var(--surface);
+  }
+  .photo__btn :global(img) {
+    width: 100%;
+    height: auto;
+    transition: opacity 0.5s var(--ease);
+  }
+  .photo__btn:hover :global(img) {
+    opacity: 0.88;
+  }
+  .photo figcaption {
+    margin-top: 10px;
+  }
+  @media (min-width: 900px) {
+    .photos {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      row-gap: clamp(24px, 4vw, 64px);
+    }
+    .photo--land {
+      grid-column: 1 / -1;
+    }
+    .photo--port {
+      grid-column: span 6;
+    }
+    /* ritmo editorial: los verticales sueltos se desplazan */
+    .photo--land + .photo--port:has(+ .photo--land) {
+      grid-column: 4 / span 6;
+    }
+  }
+  .snext {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: 24px;
+    padding-block: var(--section);
+  }
+  .snext__link {
+    display: grid;
+    gap: 16px;
+  }
+  .snext__link:hover .h2 {
+    font-style: italic;
+  }
+</style>

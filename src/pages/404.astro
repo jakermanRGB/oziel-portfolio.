@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Label from '../components/Label.astro';
+---
+
+<BaseLayout title="Lost signal" cta={false}>
+  <section class="nf container">
+    <Label>Error 404</Label>
+    <h1 class="mega">Lost <span class="italic">signal</span></h1>
+    <p class="lead muted">The page you were looking for flew out of range.</p>
+    <a href="/" class="label link">← Back home</a>
+  </section>
+</BaseLayout>
+
+<style>
+  .nf {
+    min-height: 100svh;
+    display: grid;
+    align-content: center;
+    gap: 28px;
+    padding-top: var(--header-h);
+  }
+</style>

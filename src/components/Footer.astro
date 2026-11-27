@@ -1,0 +1,110 @@
+---
+import { site, nav } from '../data/site';
+
+interface Props {
+  cta?: boolean;
+}
+const { cta = true } = Astro.props;
+const year = new Date().getFullYear();
+const wa = site.whatsapp ? `https://wa.me/${site.whatsapp}` : null;
+---
+
+<footer class="footer">
+  {
+    cta && (
+      <section class="talk" data-talk aria-labelledby="talk-title">
+        <div class="talk__panel container" data-talk-panel>
+          <p class="label muted">[ Available for commissions ▪ {site.reach} ]</p>
+          <a href="/contact/" class="talk__title display" id="talk-title" data-cursor="Contact">
+            Let’s <span class="italic">talk</span>
+          </a>
+          <a href={`mailto:${site.email}`} class="talk__mail lead link">
+            {site.email}
+          </a>
+        </div>
+      </section>
+    )
+  }
+
+  <div class="footer__bottom container">
+    <div class="footer__col">
+      <p class="label muted">Contact</p>
+      <a href={`mailto:${site.email}`} class="link">{site.email}</a>
+      {wa && <a href={wa} class="link" target="_blank" rel="noopener">WhatsApp</a>}
+    </div>
+    <div class="footer__col">
+      <p class="label muted">Follow</p>
+      {site.socials.map((s) => <a href={s.href} class="link" target="_blank" rel="noopener">{s.label}</a>)}
+    </div>
+    <div class="footer__col">
+      <p class="label muted">Index</p>
+      {nav.map((n) => <a href={n.href} class="link">{n.label}</a>)}
+    </div>
+    <div class="footer__col footer__col--end">
+      <p class="label muted">{site.location}</p>
+      <p class="label muted">© {year} {site.name}</p>
+      <button class="label link" type="button" data-to-top>Back to top ↑</button>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    position: relative;
+    background: var(--bg);
+  }
+  .talk {
+    position: relative;
+    overflow: clip;
+    border-top: 1px solid var(--line);
+  }
+  .talk__panel {
+    display: grid;
+    justify-items: start;
+    gap: clamp(20px, 3vw, 40px);
+    padding-block: clamp(80px, 14vw, 200px);
+    background: var(--bg-elevated);
+    will-change: transform;
+  }
+  .talk__title {
+    font-size: var(--fs-mega);
+    line-height: 0.82;
+    letter-spacing: -0.045em;
+    transition: color 0.5s var(--ease);
+  }
+  .talk__title:hover {
+    color: var(--accent);
+  }
+  .talk__mail {
+    color: var(--text-muted);
+  }
+  .footer__bottom {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 40px var(--gap);
+    padding-block: 56px 32px;
+    border-top: 1px solid var(--line);
+    font-size: var(--fs-small);
+  }
+  .footer__col {
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: 8px;
+  }
+  .footer__col .label {
+    margin-bottom: 6px;
+  }
+  .footer__col--end .label {
+    margin-bottom: 0;
+  }
+  @media (min-width: 900px) {
+    .footer__bottom {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .footer__col--end {
+      justify-items: end;
+      text-align: right;
+    }
+  }
+</style>

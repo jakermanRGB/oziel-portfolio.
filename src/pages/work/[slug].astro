@@ -1,0 +1,283 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Img from '../../components/Img.astro';
+import Label from '../../components/Label.astro';
+import VideoLoop from '../../components/VideoLoop.astro';
+import Gallery from '../../components/Gallery.astro';
+import { disciplineLabel } from '../../data/disciplines';
+import { site } from '../../data/site';
+
+export async function getStaticPaths() {
+  const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort((a, b) => a.data.order - b.data.order);
+  return projects.map((project, i) => ({
+    params: { slug: project.id },
+    props: { project, next: projects[(i + 1) % projects.length] },
+  }));
+}
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  next: CollectionEntry<'projects'>;
+}
+const { project, next } = Astro.props;
+const { data } = project;
+const { Content } = await render(project);
+const hasBody = Boolean(project.body?.trim());
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CreativeWork',
+  name: data.title,
+  description: data.summary,
+  dateCreated: String(data.year),
+  creator: { '@type': 'Person', name: site.name },
+  sourceOrganization: { '@type': 'Organization', name: data.client },
+  locationCreated: data.location ? { '@type': 'Place', name: data.location } : undefined,
+};
+---
+
+<BaseLayout
+  title={data.seo?.title ?? `${data.title} — ${data.category}`}
+  description={data.seo?.description ?? data.summary}
+  image={data.cover}
+  jsonLd={jsonLd}
+>
+  <article>
+    <!-- HERO -->
+    <header class="phero" data-hero>
+      <div class="phero__media" transition:name={`cover-${project.id}`} data-hero-media>
+        <VideoLoop src={data.heroVideo?.loop} poster={data.cover} alt={data.coverAlt} priority />
+      </div>
+      <div class="phero__shade" aria-hidden="true"></div>
+      <div class="phero__content container">
+        <p class="label">{data.category} <span class="muted">/{data.year}</span></p>
+        <h1 class="phero__title h1" data-split data-split-now>{data.title}</h1>
+      </div>
+    </header>
+
+    <!-- META + STORY -->
+    <section class="pinfo container">
+      <dl class="pinfo__meta">
+        <div><dt class="label muted">Client</dt><dd>{data.client}</dd></div>
+        <div><dt class="label muted">Year</dt><dd>{data.year}</dd></div>
+        {data.location && <div><dt class="label muted">Location</dt><dd>{data.location}</dd></div>}
+        <div><dt class="label muted">Role</dt><dd>{data.role}</dd></div>
+        <div class="pinfo__disc">
+          <dt class="label muted">Disciplines</dt>
+          <dd>
+            <ul class="tags">
+              {data.disciplines.map((d) => <li class="tag label">{disciplineLabel(d)}</li>)}
+            </ul>
+          </dd>
+        </div>
+      </dl>
+
+      <div class="pinfo__story">
+        <Label>The story</Label>
+        <p class="lead" data-reveal>{data.summary}</p>
+        {
+          hasBody && (
+            <div class="prose" data-reveal>
+              <Content />
+            </div>
+          )
+        }
+        {
+          data.heroVideo?.full && (
+            <button class="pinfo__watch label" type="button" data-play={data.heroVideo.full} data-play-title={data.title}>
+              ▶ Watch the film
+            </button>
+          )
+        }
+      </div>
+    </section>
+
+    <!-- GALLERY -->
+    <Gallery blocks={data.gallery} title={data.title} />
+
+    <!-- CREDITS -->
+    {
+      data.credits.length > 0 && (
+        <section class="credits container" aria-labelledby="credits-title">
+          <h2 class="visually-hidden" id="credits-title">Credits</h2>
+          <Label>Credits</Label>
+          <dl class="credits__list">
+            {data.credits.map((c) => (
+              <div class="credits__row">
+                <dt class="muted">{c.role}</dt>
+                <dd>{c.name}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )
+    }
+  </article>
+
+  <!-- NEXT PROJECT -->
+  <a href={`/work/${next.id}/`} class="next" data-cursor="Next">
+    <div class="next__media media">
+      <Img src={next.data.cover} alt="" sizes="100vw" />
+    </div>
+    <div class="next__content container">
+      <Label>Next project</Label>
+      <p class="next__title h1">{next.data.title}</p>
+      <p class="label muted">{next.data.year} ▪ {next.data.category}</p>
+    </div>
+  </a>
+</BaseLayout>
+
+<style>
+  .phero {
+    position: relative;
+    height: 100svh;
+    min-height: 520px;
+    overflow: clip;
+    background: #000;
+  }
+  .phero__media {
+    position: absolute;
+    inset: 0;
+  }
+  .phero__shade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgb(0 0 0 / 0.6), transparent 50%);
+  }
+  .phero__content {
+    position: absolute;
+    inset: auto 0 0;
+    display: grid;
+    gap: 14px;
+    padding-bottom: clamp(24px, 4vw, 48px);
+  }
+  .phero__title {
+    margin-left: -0.03em;
+    text-wrap: balance;
+  }
+
+  .pinfo {
+    display: grid;
+    gap: 56px;
+    padding-block: clamp(64px, 10vw, 160px);
+  }
+  .pinfo__meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px var(--gap);
+    align-content: start;
+  }
+  .pinfo__meta dt {
+    margin-bottom: 6px;
+  }
+  .pinfo__disc {
+    grid-column: 1 / -1;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .tag {
+    padding: 6px 12px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+  }
+  .pinfo__story {
+    display: grid;
+    gap: 24px;
+    align-content: start;
+  }
+  .pinfo__story .lead {
+    max-width: 30ch;
+    font-size: var(--fs-h3);
+    font-family: var(--font-display);
+    line-height: 1.1;
+  }
+  .pinfo__watch {
+    justify-self: start;
+    padding: 12px 18px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+  }
+  .pinfo__watch:hover {
+    background: var(--text);
+    color: var(--bg);
+  }
+  @media (min-width: 900px) {
+    .pinfo {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--gap);
+    }
+    .pinfo__meta {
+      grid-column: 1 / span 4;
+      position: sticky;
+      top: calc(var(--header-h) + 24px);
+    }
+    .pinfo__story {
+      grid-column: 6 / span 7;
+    }
+  }
+
+  .credits {
+    display: grid;
+    gap: 24px;
+    padding-block: clamp(80px, 10vw, 160px);
+  }
+  .credits__list {
+    display: grid;
+    border-top: 1px solid var(--line);
+  }
+  .credits__row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--gap);
+    padding-block: 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  @media (min-width: 900px) {
+    .credits {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--gap);
+    }
+    .credits > :global(.label) {
+      grid-column: 1 / span 4;
+    }
+    .credits__list {
+      grid-column: 6 / span 7;
+    }
+  }
+
+  .next {
+    position: relative;
+    display: block;
+    height: 90svh;
+    min-height: 480px;
+    overflow: clip;
+    background: #000;
+  }
+  .next__media {
+    position: absolute;
+    inset: 0;
+    opacity: 0.55;
+    transition:
+      opacity 0.8s var(--ease),
+      transform 1.4s var(--ease);
+  }
+  .next__media > :global(picture) {
+    position: absolute;
+    inset: 0;
+  }
+  .next:hover .next__media {
+    opacity: 0.8;
+    transform: scale(1.03);
+  }
+  .next__content {
+    position: absolute;
+    inset: auto 0 0;
+    display: grid;
+    gap: 14px;
+    padding-bottom: clamp(24px, 4vw, 48px);
+  }
+</style>

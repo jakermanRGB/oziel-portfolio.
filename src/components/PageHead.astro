@@ -1,0 +1,35 @@
+---
+// Encabezado editorial de página: etiqueta, título enorme y texto opcional.
+import Label from './Label.astro';
+interface Props {
+  label: string;
+  title: string;
+  italic?: string; // palabra final en cursiva
+  lead?: string;
+}
+const { label, title, italic, lead } = Astro.props;
+---
+
+<header class="phead container">
+  <Label>{label}</Label>
+  <h1 class="phead__title h1" data-split data-split-now>
+    {title}{italic && <> <span class="italic">{italic}</span></>}
+  </h1>
+  {lead && <p class="phead__lead lead muted" data-reveal>{lead}</p>}
+  <slot />
+</header>
+
+<style>
+  .phead {
+    display: grid;
+    gap: clamp(20px, 3vw, 36px);
+    padding-top: calc(var(--header-h) + clamp(48px, 12vw, 160px));
+    padding-bottom: clamp(40px, 6vw, 80px);
+  }
+  .phead__title {
+    margin-left: -0.03em;
+  }
+  .phead__lead {
+    max-width: 38ch;
+  }
+</style>

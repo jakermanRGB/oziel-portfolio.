@@ -1,0 +1,86 @@
+---
+// Lightbox global para fotografía. Se activa con elementos [data-lightbox] dentro
+// de un contenedor [data-gallery]. Navegación con flechas, teclado y swipe.
+---
+
+<dialog class="lightbox" data-lightbox-el transition:persist="lightbox" aria-label="Photo viewer">
+  <div class="lightbox__top container">
+    <p class="label muted" data-lb-count></p>
+    <button class="label link" type="button" data-lb-close>Close ✕</button>
+  </div>
+  <figure class="lightbox__stage">
+    <img data-lb-img alt="" />
+    <figcaption class="label muted" data-lb-caption></figcaption>
+  </figure>
+  <button class="lightbox__nav lightbox__nav--prev label" type="button" data-lb-prev aria-label="Previous photo">Prev</button>
+  <button class="lightbox__nav lightbox__nav--next label" type="button" data-lb-next aria-label="Next photo">Next</button>
+</dialog>
+
+<style>
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    padding: 0;
+    border: 0;
+    background: rgb(8 8 8 / 0.98);
+    color: var(--text);
+    display: none;
+    grid-template-rows: auto 1fr;
+  }
+  .lightbox[open] {
+    display: grid;
+  }
+  .lightbox::backdrop {
+    background: #000;
+  }
+  .lightbox__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: var(--header-h);
+  }
+  .lightbox__stage {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    place-items: center;
+    gap: 12px;
+    padding: 0 var(--gutter) var(--gutter);
+    min-height: 0;
+  }
+  .lightbox__stage img {
+    max-width: 100%;
+    max-height: calc(100svh - var(--header-h) - 80px);
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    transition: opacity 0.4s var(--ease);
+  }
+  .lightbox__stage img.is-loading {
+    opacity: 0;
+  }
+  .lightbox__nav {
+    position: absolute;
+    top: var(--header-h);
+    bottom: 0;
+    width: 30%;
+    display: flex;
+    align-items: flex-end;
+    padding: var(--gutter);
+    color: var(--text-muted);
+  }
+  .lightbox__nav--prev {
+    left: 0;
+    justify-content: flex-start;
+  }
+  .lightbox__nav--next {
+    right: 0;
+    justify-content: flex-end;
+  }
+  .lightbox__nav:hover {
+    color: var(--text);
+  }
+</style>

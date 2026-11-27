@@ -1,0 +1,261 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Img from '../components/Img.astro';
+import Label from '../components/Label.astro';
+import { site } from '../data/site';
+import { clients } from '../data/clients';
+import { disciplines, type Discipline } from '../data/disciplines';
+import portrait from '../assets/about/portrait.jpg';
+import field from '../assets/about/field.jpg';
+
+// TODO: reemplaza la bio, datos y equipo con tu información real.
+const facts = [
+  { label: 'Based in', value: site.location },
+  { label: 'Working since', value: String(site.since) },
+  { label: 'Practice', value: 'Photography ▪ Film ▪ FPV ▪ Drone' },
+  { label: 'Pilot', value: 'Licensed drone pilot (TODO: certificación)' },
+];
+const practice: Discipline[] = ['photography', 'cinematography', 'fpv', 'drone', 'short-form', 'editing', 'color-grading', 'wildlife'];
+const kit = ['Cinema camera — TODO', 'FPV — TODO', 'Drone — TODO', 'Edit & color — DaVinci Resolve'];
+---
+
+<BaseLayout title="About" description={`${site.name} — ${site.role} based in ${site.location}.`} image={portrait}>
+  <section class="ahead container">
+    <div class="ahead__text">
+      <Label>About</Label>
+      <h1 class="h1" data-split data-split-now>{site.name}</h1>
+      <p class="lead" data-reveal>
+        {site.role}, based between the desert and the Pacific in Los Cabos, Mexico.
+      </p>
+    </div>
+    <div class="ahead__portrait media" data-parallax="6">
+      <Img src={portrait} alt={`Portrait of ${site.name}`} sizes="(min-width: 900px) 40vw, 100vw" priority />
+    </div>
+  </section>
+
+  <section class="abio container">
+    <dl class="abio__facts">
+      {
+        facts.map((f) => (
+          <div>
+            <dt class="label muted">{f.label}</dt>
+            <dd>{f.value}</dd>
+          </div>
+        ))
+      }
+    </dl>
+    <div class="abio__text prose" data-reveal>
+      <!-- TODO: tu bio real -->
+      <p>
+        I grew up with the light of Baja California Sur — the hard noon sun on the desert, the soft blue hour over the Sea of Cortez. That light is still the starting
+        point for everything I shoot.
+      </p>
+      <p>
+        I work across stills and motion: campaign and hospitality photography, commercial cinematography, and FPV and drone flight that puts the camera where it
+        couldn’t otherwise go. I edit and grade my own work, so the look holds from the first frame to the final delivery.
+      </p>
+      <p>
+        Between commissions I’m in the field — waiting for whales, chasing weather on the ridgelines, or flying the coast at first light.
+      </p>
+    </div>
+  </section>
+
+  <section class="awide" aria-hidden="true">
+    <div class="awide__media media" data-parallax="8">
+      <Img src={field} alt="" sizes="100vw" />
+    </div>
+  </section>
+
+  <section class="apractice section container" aria-labelledby="practice-title">
+    <div class="apractice__head">
+      <Label>Practice</Label>
+      <h2 class="h2" id="practice-title" data-split>Stills <span class="italic">and</span> motion</h2>
+    </div>
+    <ol class="apractice__list">
+      {
+        practice.map((key, i) => (
+          <li data-reveal>
+            <span class="label muted">{String(i + 1).padStart(2, '0')}</span>
+            <span class="h3">{disciplines[key].label}</span>
+            <span class="muted">{disciplines[key].blurb}</span>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="aclients container" aria-labelledby="clients-title">
+    <div class="aclients__col">
+      <Label>Clients</Label>
+      <h2 class="visually-hidden" id="clients-title">Clients</h2>
+      <ul class="aclients__list">
+        {
+          clients.map((c) => (
+            <li data-reveal>
+              {c.project ? (
+                <a href={`/work/${c.project}/`} class="link display">
+                  {c.name}
+                </a>
+              ) : (
+                <span class="display">{c.name}</span>
+              )}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <div class="aclients__col">
+      <Label>Kit</Label>
+      <ul class="akit">
+        {kit.map((k) => <li class="muted">{k}</li>)}
+      </ul>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .ahead {
+    display: grid;
+    gap: 40px;
+    padding-top: calc(var(--header-h) + clamp(48px, 10vw, 140px));
+  }
+  .ahead__text {
+    display: grid;
+    gap: 24px;
+    align-content: end;
+  }
+  .ahead__text .lead {
+    max-width: 26ch;
+  }
+  .ahead__portrait {
+    aspect-ratio: 4 / 5;
+  }
+  .ahead__portrait > :global(picture) {
+    position: absolute;
+    inset: 0;
+  }
+  @media (min-width: 900px) {
+    .ahead {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--gap);
+    }
+    .ahead__text {
+      grid-column: 1 / span 6;
+      padding-bottom: 24px;
+    }
+    .ahead__portrait {
+      grid-column: 8 / span 5;
+    }
+  }
+
+  .abio {
+    display: grid;
+    gap: 48px;
+    padding-block: clamp(64px, 10vw, 160px);
+  }
+  .abio__facts {
+    display: grid;
+    gap: 20px;
+    align-content: start;
+  }
+  .abio__facts > div {
+    display: grid;
+    gap: 4px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .abio__text {
+    font-size: var(--fs-lead);
+    line-height: 1.4;
+  }
+  @media (min-width: 900px) {
+    .abio {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--gap);
+    }
+    .abio__facts {
+      grid-column: 1 / span 4;
+    }
+    .abio__text {
+      grid-column: 6 / span 7;
+    }
+  }
+
+  .awide__media {
+    height: clamp(320px, 70vw, 90svh);
+  }
+  .awide__media > :global(picture) {
+    position: absolute;
+    inset: 0;
+  }
+
+  .apractice {
+    display: grid;
+    gap: 40px;
+  }
+  .apractice__head {
+    display: grid;
+    gap: 20px;
+  }
+  .apractice__list {
+    border-top: 1px solid var(--line);
+  }
+  .apractice__list li {
+    display: grid;
+    grid-template-columns: 3rem 1fr;
+    gap: 4px 16px;
+    align-items: baseline;
+    padding-block: 20px;
+    border-bottom: 1px solid var(--line);
+  }
+  .apractice__list li > :last-child {
+    grid-column: 2;
+    font-size: var(--fs-small);
+  }
+  @media (min-width: 900px) {
+    .apractice {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--gap);
+    }
+    .apractice__head {
+      grid-column: 1 / span 4;
+      align-self: start;
+      position: sticky;
+      top: calc(var(--header-h) + 24px);
+    }
+    .apractice__list {
+      grid-column: 6 / span 7;
+    }
+    .apractice__list li {
+      grid-template-columns: 3rem 1fr 1fr;
+    }
+    .apractice__list li > :last-child {
+      grid-column: 3;
+    }
+  }
+
+  .aclients {
+    display: grid;
+    gap: 64px;
+    padding-bottom: var(--section);
+  }
+  .aclients__col {
+    display: grid;
+    gap: 24px;
+    align-content: start;
+  }
+  .aclients__list .display {
+    font-size: clamp(1.75rem, 1.2rem + 2.4vw, 3.5rem);
+    line-height: 1.15;
+  }
+  .akit {
+    display: grid;
+    gap: 8px;
+  }
+  @media (min-width: 900px) {
+    .aclients {
+      grid-template-columns: 2fr 1fr;
+      column-gap: var(--gap);
+    }
+  }
+</style>

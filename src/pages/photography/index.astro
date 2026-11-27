@@ -1,0 +1,88 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import Filters from '../../components/Filters.astro';
+import Img from '../../components/Img.astro';
+
+const series = (await getCollection('photography', ({ data }) => !data.draft)).sort((a, b) => a.data.order - b.data.order);
+const genres = [...new Set(series.map((s) => s.data.genre))];
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+---
+
+<BaseLayout title="Photography" description="Wildlife, landscape, nature and commercial photography from Baja California Sur.">
+  <PageHead
+    label={`Photography ▪ ${series.length} series`}
+    title="Still"
+    italic="light"
+    lead="Wildlife, landscape and commercial photography — mostly from the edges of Baja California Sur."
+  >
+    <Filters target="#series" options={genres.map((g) => ({ value: g, label: cap(g) }))} label="Filter by genre" />
+  </PageHead>
+
+  <section class="container series-wrap">
+    <ul class="series" id="series">
+      {
+        series.map((s, i) => (
+          <li class:list={['series__item', `series__item--${i % 4}`]} data-tags={s.data.genre} data-reveal>
+            <a href={`/photography/${s.id}/`} data-cursor="View">
+              <div class="series__media media" data-parallax="5" transition:name={`series-${s.id}`}>
+                <Img src={s.data.cover} alt={s.data.title} sizes="(min-width: 900px) 60vw, 100vw" />
+              </div>
+              <div class="series__meta">
+                <span class="label muted">{String(i + 1).padStart(2, '0')}</span>
+                <h2 class="series__title h3">{s.data.title}</h2>
+                <span class="label muted">
+                  {cap(s.data.genre)} ▪ {s.data.photos.length} photos ▪ {s.data.year}
+                </span>
+              </div>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</BaseLayout>
+
+<style>
+  .series-wrap {
+    padding-bottom: var(--section);
+  }
+  .series {
+    display: grid;
+    gap: clamp(48px, 8vw, 120px) var(--gap);
+  }
+  .series__media {
+    aspect-ratio: 3 / 2;
+  }
+  .series__media > :global(picture) {
+    position: absolute;
+    inset: 0;
+  }
+  .series__meta {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr;
+    gap: 4px 12px;
+    align-items: baseline;
+    margin-top: 16px;
+  }
+  .series__meta > :last-child {
+    grid-column: 2;
+  }
+  @media (min-width: 900px) {
+    .series {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+    .series__item--0 { grid-column: 1 / span 7; }
+    .series__item--1 { grid-column: 9 / span 4; margin-top: 18vw; }
+    .series__item--1 .series__media { aspect-ratio: 4 / 5; }
+    .series__item--2 { grid-column: 2 / span 5; }
+    .series__item--2 .series__media { aspect-ratio: 4 / 5; }
+    .series__item--3 { grid-column: 7 / span 6; margin-top: 10vw; }
+    /* al filtrar, todo pasa a una retícula simple */
+    .series:has(.is-filtered) .series__item {
+      grid-column: span 6;
+      margin-top: 0;
+    }
+  }
+</style>

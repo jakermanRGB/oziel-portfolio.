@@ -1,0 +1,178 @@
+---
+// Índice editorial de proyectos. En escritorio, al pasar el cursor por un título,
+// su portada llena la pantalla detrás de la lista. En táctil se muestran miniaturas.
+import type { CollectionEntry } from 'astro:content';
+import Img from './Img.astro';
+import { disciplineLabel } from '../data/disciplines';
+
+interface Props {
+  projects: CollectionEntry<'projects'>[];
+  id?: string;
+}
+const { projects, id } = Astro.props;
+const pad = (n: number) => String(n + 1).padStart(2, '0');
+---
+
+<div class="index" data-hover-list id={id}>
+  <ol class="index__list">
+    {
+      projects.map((p, i) => (
+        <li class="index__item" data-hover-item={i} data-tags={p.data.disciplines.join(' ')}>
+          <a href={`/work/${p.id}/`} class="index__link" data-cursor="View">
+            <div class="index__thumb media">
+              <Img src={p.data.cover} alt={p.data.coverAlt} sizes="100vw" />
+            </div>
+            <span class="index__num label">{pad(i)}</span>
+            <span class="index__title display">{p.data.title}</span>
+            <span class="index__cat label">{p.data.category}</span>
+            <span class="index__disc label">{p.data.disciplines.slice(0, 3).map(disciplineLabel).join(' ▪ ')}</span>
+            <span class="index__year label">{p.data.year}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+
+  <div class="index__preview" data-hover-preview aria-hidden="true">
+    {
+      projects.map((p) => (
+        <div class="index__media" data-hover-media transition:name={`cover-${p.id}`}>
+          <Img src={p.data.cover} alt="" sizes="100vw" />
+          {p.data.heroVideo?.loop && <video data-src={p.data.heroVideo.loop} muted loop playsinline preload="none" />}
+        </div>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .index {
+    position: relative;
+  }
+  .index__list {
+    position: relative;
+    z-index: 2;
+    border-top: 1px solid var(--line);
+  }
+  .index__item {
+    border-bottom: 1px solid var(--line);
+  }
+  .index__link {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas:
+      'thumb thumb thumb'
+      'num title year'
+      '. cat cat';
+    align-items: baseline;
+    column-gap: 16px;
+    row-gap: 6px;
+    padding-block: 20px 24px;
+    transition:
+      opacity 0.5s var(--ease),
+      color 0.5s var(--ease);
+  }
+  .index__thumb {
+    grid-area: thumb;
+    aspect-ratio: 16 / 10;
+    margin-bottom: 14px;
+  }
+  .index__num {
+    grid-area: num;
+    color: var(--text-muted);
+  }
+  .index__title {
+    grid-area: title;
+    font-size: clamp(2.25rem, 1.4rem + 4.5vw, 6.5rem);
+    line-height: 0.95;
+  }
+  .index__cat {
+    grid-area: cat;
+    color: var(--text-muted);
+  }
+  .index__disc {
+    display: none;
+    color: var(--text-muted);
+  }
+  .index__year {
+    grid-area: year;
+    color: var(--text-muted);
+  }
+  .index__preview {
+    display: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .index__thumb {
+      display: none;
+    }
+    .index__link {
+      grid-template-columns: 3rem minmax(0, 1fr) minmax(0, 14rem) minmax(0, 16rem) 4rem;
+      grid-template-areas: 'num title cat disc year';
+      padding-block: clamp(14px, 1.6vw, 24px);
+    }
+    .index__disc {
+      display: block;
+      grid-area: disc;
+    }
+    .index__year {
+      text-align: right;
+    }
+    .index__title {
+      transition: transform 0.7s var(--ease);
+    }
+    .index__link:hover .index__title {
+      transform: translateX(clamp(8px, 1.5vw, 24px));
+    }
+
+    /* Estado hover: la lista se vuelve blanca sobre la imagen, el resto se atenúa */
+    .index.is-hovering .index__list {
+      mix-blend-mode: difference;
+    }
+    .index.is-hovering .index__item {
+      border-color: rgb(255 255 255 / 0.25);
+    }
+    .index.is-hovering .index__link {
+      opacity: 0.35;
+    }
+    .index.is-hovering .index__link:hover {
+      opacity: 1;
+    }
+
+    .index__preview {
+      display: block;
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+    }
+    .index__media {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transform: scale(1.06);
+      transition:
+        opacity 0.6s var(--ease),
+        transform 1.4s var(--ease);
+    }
+    .index__media::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgb(0 0 0 / 0.35);
+    }
+    .index__media :global(picture),
+    .index__media :global(img),
+    .index__media video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .index__media:global(.is-active) {
+      opacity: 1;
+      transform: none;
+    }
+  }
+</style>

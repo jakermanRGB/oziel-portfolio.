@@ -1,0 +1,76 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Label from '../components/Label.astro';
+import { site } from '../data/site';
+
+const wa = site.whatsapp ? `https://wa.me/${site.whatsapp}` : null;
+---
+
+<BaseLayout title="Contact" description={`Commissions and collaborations — ${site.location} and worldwide.`} cta={false}>
+  <section class="contact container">
+    <Label>Contact ▪ {site.location} ▪ {site.reach}</Label>
+    <h1 class="contact__title mega" data-split="chars" data-split-now>Let’s talk</h1>
+
+    <a href={`mailto:${site.email}`} class="contact__mail display link" data-cursor="Write">{site.email}</a>
+
+    <div class="contact__grid">
+      <div class="contact__col" data-reveal>
+        <p class="label muted">Commissions</p>
+        <p>
+          Campaigns, hospitality, commercial films, FPV and aerial work. Tell me about the project, the dates, the location and what the work needs to do.
+        </p>
+      </div>
+      <div class="contact__col" data-reveal data-reveal-delay="0.08">
+        <p class="label muted">Direct</p>
+        <a href={`mailto:${site.email}`} class="link">{site.email}</a>
+        {wa && <a href={wa} class="link" target="_blank" rel="noopener">WhatsApp</a>}
+      </div>
+      <div class="contact__col" data-reveal data-reveal-delay="0.16">
+        <p class="label muted">Elsewhere</p>
+        {site.socials.map((s) => <a href={s.href} class="link" target="_blank" rel="noopener">{s.label}</a>)}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .contact {
+    display: grid;
+    gap: clamp(28px, 4vw, 56px);
+    min-height: 100svh;
+    align-content: center;
+    padding-top: calc(var(--header-h) + 80px);
+    padding-bottom: var(--section);
+  }
+  .contact__title {
+    margin-left: -0.04em;
+  }
+  .contact__mail {
+    justify-self: start;
+    font-size: clamp(1.75rem, 1rem + 4vw, 5rem);
+    line-height: 1.1;
+    word-break: break-all;
+  }
+  .contact__grid {
+    display: grid;
+    gap: 32px var(--gap);
+    margin-top: clamp(24px, 6vw, 80px);
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+  }
+  .contact__col {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    justify-items: start;
+    max-width: 40ch;
+  }
+  .contact__col .label {
+    margin-bottom: 6px;
+  }
+  @media (min-width: 900px) {
+    .contact__grid {
+      grid-template-columns: 2fr 1fr 1fr;
+    }
+  }
+</style>

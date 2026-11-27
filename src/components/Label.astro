@@ -1,0 +1,17 @@
+---
+// Etiqueta editorial entre corchetes: [ Selected Work ]
+interface Props {
+  class?: string;
+  as?: 'p' | 'span' | 'h2' | 'div';
+}
+const { class: className, as: Tag = 'p' } = Astro.props;
+---
+
+<Tag class:list={['label', 'bracket', className]}><span aria-hidden="true">[</span>&nbsp;<slot />&nbsp;<span aria-hidden="true">]</span></Tag>
+
+<style>
+  .bracket {
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+</style>

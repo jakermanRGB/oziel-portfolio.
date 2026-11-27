@@ -1,0 +1,55 @@
+---
+interface Props {
+  items: readonly string[];
+  speed?: number;
+}
+const { items, speed = 45 } = Astro.props;
+const row = [...items, ...items];
+---
+
+<div class="marquee" data-marquee={speed} aria-label={items.join(', ')}>
+  <div class="marquee__track" data-marquee-track aria-hidden="true">
+    {
+      [0, 1].map(() => (
+        <div class="marquee__group">
+          {row.map((item) => (
+            <span class="marquee__item display">
+              {item}
+              <span class="marquee__sep">▪</span>
+            </span>
+          ))}
+        </div>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .marquee {
+    overflow: clip;
+    padding-block: clamp(20px, 3vw, 40px);
+    border-block: 1px solid var(--line);
+  }
+  .marquee__track {
+    display: flex;
+    width: max-content;
+    will-change: transform;
+  }
+  .marquee__group {
+    display: flex;
+    flex-shrink: 0;
+  }
+  .marquee__item {
+    display: inline-flex;
+    align-items: center;
+    font-size: clamp(2.25rem, 1.5rem + 4vw, 6rem);
+    line-height: 1.05;
+    white-space: nowrap;
+  }
+  .marquee__sep {
+    font-family: var(--font-sans);
+    font-size: 0.25em;
+    color: var(--text-dim);
+    margin-inline: 0.9em;
+  }
+</style>

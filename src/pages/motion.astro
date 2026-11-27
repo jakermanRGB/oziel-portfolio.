@@ -1,0 +1,125 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHead from '../components/PageHead.astro';
+import Filters from '../components/Filters.astro';
+import Label from '../components/Label.astro';
+import MotionCard from '../components/MotionCard.astro';
+import VideoLoop from '../components/VideoLoop.astro';
+import { reel } from '../data/site';
+import reelPoster from '../assets/home/reel-poster.jpg';
+
+const items = (await getCollection('motion', ({ data }) => !data.draft)).sort((a, b) => a.data.order - b.data.order);
+const wide = items.filter((i) => !i.data.vertical);
+const vertical = items.filter((i) => i.data.vertical);
+const kinds = [
+  { value: 'fpv', label: 'FPV' },
+  { value: 'drone', label: 'Drone' },
+  { value: 'commercial', label: 'Commercial' },
+  { value: 'reel', label: 'Reels' },
+  { value: 'short-form', label: 'Short-form' },
+].filter((k) => items.some((i) => i.data.kind === k.value));
+---
+
+<BaseLayout title="Motion" description="Cinematography, FPV and drone films, commercials and short-form content.">
+  <PageHead label="Motion ▪ Film ▪ FPV ▪ Drone" title="In" italic="motion" lead="Commercial films, FPV and aerial cinematography, and short-form stories cut for social." />
+
+  <section class="container mreel" aria-label={reel.title}>
+    <button
+      class="mreel__frame"
+      type="button"
+      data-play={reel.full || undefined}
+      data-play-title={reel.title}
+      data-cursor={reel.full ? 'Play' : undefined}
+      disabled={!reel.full}
+      aria-label={reel.full ? `Play ${reel.title}` : `${reel.title} — coming soon`}
+    >
+      <VideoLoop src={reel.loop} poster={reelPoster} />
+      <span class="mreel__cta">
+        <Label as="span">{reel.title} ▪ {reel.year}</Label>
+        <span class="label">{reel.full ? `▶ Play — ${reel.duration}` : 'Coming soon'}</span>
+      </span>
+    </button>
+  </section>
+
+  <section class="container mlist" id="motion-list">
+    <div class="mlist__bar">
+      <Filters target="#motion-list" options={kinds} label="Filter by type" />
+    </div>
+
+    <div class="mgroup">
+      <h2 class="mgroup__title label muted">[ Films ▪ Reels ▪ Aerial ]</h2>
+      <div class="mgrid mgrid--wide">
+        {wide.map((item) => <MotionCard item={item} />)}
+      </div>
+    </div>
+
+    {
+      vertical.length > 0 && (
+        <div class="mgroup">
+          <h2 class="mgroup__title label muted">[ Short-form ▪ 9:16 ]</h2>
+          <div class="mgrid mgrid--vertical">
+            {vertical.map((item) => <MotionCard item={item} />)}
+          </div>
+        </div>
+      )
+    }
+  </section>
+</BaseLayout>
+
+<style>
+  .mreel__frame {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: var(--surface);
+    text-align: left;
+  }
+  .mreel__frame > :global(.loop) {
+    position: absolute;
+    inset: 0;
+  }
+  .mreel__frame:disabled {
+    cursor: default;
+  }
+  .mreel__cta {
+    position: absolute;
+    inset: auto 0 0;
+    display: flex;
+    justify-content: space-between;
+    padding: clamp(14px, 2.4vw, 32px);
+    background: linear-gradient(to top, rgb(0 0 0 / 0.5), transparent);
+  }
+  .mlist {
+    padding-block: clamp(64px, 10vw, 140px) var(--section);
+  }
+  .mlist__bar {
+    margin-bottom: clamp(32px, 5vw, 64px);
+  }
+  .mgroup + .mgroup {
+    margin-top: clamp(64px, 10vw, 140px);
+  }
+  .mgroup:not(:has(.mcard:not([hidden]))) {
+    display: none;
+  }
+  .mgroup__title {
+    margin-bottom: 24px;
+  }
+  .mgrid {
+    display: grid;
+    gap: clamp(40px, 5vw, 72px) var(--gap);
+  }
+  .mgrid--vertical {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  @media (min-width: 900px) {
+    .mgrid--wide {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .mgrid--vertical {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+</style>
